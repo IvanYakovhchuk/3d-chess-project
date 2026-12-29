@@ -285,7 +285,7 @@
 
       // Timers & Clocks
       this.timeControl = 0; // 0 = unlimited, or seconds (e.g. 300, 600, 900)
-      this.clocks = { w: 0, b: 0 };
+      this.clocks = { w: null, b: null };
       this.clockInterval = null;
       this.lastTickTime = null;
       this.gameStartTime = null;
@@ -297,6 +297,10 @@
 
     init() {
       this._cacheDom();
+      document.documentElement.setAttribute('data-theme', this.currentTheme);
+      if (window.innerWidth <= 768 && this.dom.gameSidebar) {
+        this.dom.gameSidebar.classList.remove('open');
+      }
       this._initEngine();
       this._initScene();
       this._bindUiEvents();
@@ -422,7 +426,6 @@
         this.dom.btnSidebarToggle.addEventListener('click', () => {
           const isOpen = this.dom.gameSidebar.classList.toggle('open');
           this.dom.btnSidebarToggle.classList.toggle('active', isOpen);
-          this.showToast(isOpen ? 'Panel opened' : 'Panel closed', 1500);
         });
       }
 
@@ -910,8 +913,8 @@
       const winner = timedOutColor === 'w' ? 'Black' : 'White';
       this.sound.playVictory();
 
-      this.dom.gameOverTitle.textContent = 'Time Out!';
-      this.dom.gameOverDesc.textContent = `${timedOutColor === 'w' ? 'White' : 'Black'} ran out of time. ${winner} wins!`;
+      this.dom.gameOverTitle.textContent = 'Time out';
+      this.dom.gameOverDesc.textContent = `${timedOutColor === 'w' ? 'White' : 'Black'} ran out of time. ${winner} wins.`;
       this.dom.statWinnerLabel.textContent = winner;
       this.dom.statTotalMoves.textContent = this.engine.getHistory().length;
       this.dom.statMatchTime.textContent = this._getFormattedMatchDuration();
@@ -946,6 +949,7 @@
     // ==========================================================================
     setTheme(themeName) {
       this.currentTheme = themeName;
+      document.documentElement.setAttribute('data-theme', themeName);
       if (this.dom.themeSelector) {
         this.dom.themeSelector.value = themeName;
       }
@@ -955,7 +959,14 @@
       if (window.ChessPieces3D && window.ChessPieces3D.setTheme) {
         window.ChessPieces3D.setTheme(themeName);
       }
-      this.showToast(`Theme: ${themeName.charAt(0).toUpperCase() + themeName.slice(1)}`);
+      const themeLabels = {
+        classic: 'Classic',
+        marble: 'Marble',
+        neon: 'Neon Glow',
+        wood: 'Woodcraft'
+      };
+      const label = themeLabels[themeName] || (themeName.charAt(0).toUpperCase() + themeName.slice(1));
+      this.showToast(`Theme: ${label}`);
     }
 
     /**
@@ -973,14 +984,14 @@
         this.dom.btnMode2D.classList.toggle('active', mode === '2d');
       }
       if (this.dom.activeModeBadge) {
-        this.dom.activeModeBadge.textContent = mode === '3d' ? '3D Mode' : '2D Mode';
+        this.dom.activeModeBadge.textContent = mode === '3d' ? '3D mode' : '2D mode';
       }
 
       if (this.scene && typeof this.scene.setViewMode === 'function') {
         this.scene.setViewMode(mode);
       }
 
-      this.showToast(mode === '2d' ? 'Switched to 2D Top-Down View' : 'Switched to 3D Perspective');
+      this.showToast(mode === '2d' ? '2D top-down view' : '3D perspective view');
     }
 
     toggleViewMode() {
@@ -1020,12 +1031,12 @@
       setTimeout(() => {
         if (isMate) {
           const winnerColor = this.engine.getTurn() === 'w' ? 'Black' : 'White';
-          this.dom.gameOverTitle.textContent = 'Checkmate!';
-          this.dom.gameOverDesc.textContent = `${winnerColor} wins the match by checkmate!`;
+          this.dom.gameOverTitle.textContent = 'Checkmate';
+          this.dom.gameOverDesc.textContent = `${winnerColor} wins the match by checkmate.`;
           this.dom.statWinnerLabel.textContent = winnerColor;
         } else if (isDraw) {
-          const reason = this.engine.getDrawReason() || 'Draw';
-          this.dom.gameOverTitle.textContent = 'Game Drawn!';
+          const reason = this.engine.getDrawReason() || 'draw';
+          this.dom.gameOverTitle.textContent = 'Game drawn';
           this.dom.gameOverDesc.textContent = `Match drawn by ${reason}.`;
           this.dom.statWinnerLabel.textContent = 'Draw';
         }
@@ -1061,24 +1072,24 @@
       if (isMate) {
         const winner = turn === 'w' ? 'Black' : 'White';
         banner.classList.add('state-mate');
-        this.dom.bannerTurnIcon.textContent = '🏆';
-        this.dom.bannerMainText.textContent = `Checkmate - ${winner} Wins!`;
-        this.dom.bannerSubText.textContent = 'Game concluded';
+        this.dom.bannerTurnIcon.textContent = turn === 'w' ? '♚' : '♔';
+        this.dom.bannerMainText.textContent = `${winner} wins by checkmate`;
+        this.dom.bannerSubText.textContent = 'Game complete';
       } else if (isDraw) {
-        const reason = this.engine.getDrawReason() || 'Draw';
+        const reason = this.engine.getDrawReason() || 'draw';
         banner.classList.add('state-draw');
-        this.dom.bannerTurnIcon.textContent = '🤝';
-        this.dom.bannerMainText.textContent = 'Game Drawn';
+        this.dom.bannerTurnIcon.textContent = '½';
+        this.dom.bannerMainText.textContent = 'Game drawn';
         this.dom.bannerSubText.textContent = `Draw by ${reason}`;
       } else if (isCheck) {
         banner.classList.add('state-check');
-        this.dom.bannerTurnIcon.textContent = '⚠️';
-        this.dom.bannerMainText.textContent = `${turn === 'w' ? 'White' : 'Black'} in Check!`;
-        this.dom.bannerSubText.textContent = 'Defend or move the King';
+        this.dom.bannerTurnIcon.textContent = turn === 'w' ? '♔' : '♚';
+        this.dom.bannerMainText.textContent = `${turn === 'w' ? 'White' : 'Black'} in check`;
+        this.dom.bannerSubText.textContent = 'Defend or move the king';
       } else {
         banner.classList.add(turn === 'w' ? 'turn-white' : 'turn-black');
         this.dom.bannerTurnIcon.textContent = turn === 'w' ? '♔' : '♚';
-        this.dom.bannerMainText.textContent = `${turn === 'w' ? 'White' : 'Black'}'s Turn`;
+        this.dom.bannerMainText.textContent = `${turn === 'w' ? 'White' : 'Black'}'s turn`;
         this.dom.bannerSubText.textContent = 'Select a piece to move';
       }
     }
@@ -1144,7 +1155,7 @@
       if (history.length === 0) {
         this.dom.moveHistoryBody.innerHTML = `
           <tr class="empty-history-row">
-            <td colspan="3">Moves will appear here...</td>
+            <td colspan="3">No moves yet</td>
           </tr>
         `;
         return;

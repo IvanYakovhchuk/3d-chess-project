@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="classic">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Royal 3D Chess | Grandmaster Experience</title>
-  <meta name="description" content="Immersive 3D Browser Chess with Three.js, full standard rules, procedural Staunton pieces, glassmorphism HUD, timers, and Web Audio effects.">
+  <title>Royal Chess | 3D Tournament Salon</title>
+  <meta name="description" content="Interactive 3D browser chess with procedural Staunton pieces, theme-adaptive salon environments, standard rules, timers, and synthesized audio.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  
+
   <!-- Three.js r128 from cdnjs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  
+
   <!-- Game engine & 3D components -->
   <script src="engine.js" defer></script>
   <script src="pieces3d.js" defer></script>
@@ -22,112 +22,119 @@
   <!-- 3D Canvas Container -->
   <div id="chess-canvas-container" class="canvas-container"></div>
 
-  <!-- Glassmorphism HUD Overlay -->
+  <!-- Architectural HUD Overlay -->
   <div id="hud-overlay" class="hud-overlay">
-    
-    <!-- Top Navigation & Status Bar -->
+
+    <!-- Split Corner Header Bar -->
     <header class="hud-topbar">
+      <!-- Left Masthead & Turn Status Island -->
       <div class="header-left-island glass-card">
         <div class="brand">
-          <div class="brand-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-              <path d="M19 22H5v-2h14v2zm-2-4H7v-2h10v2zm-2-4.5V11c0-1.66-1.34-3-3-3s-3 1.34-3 3v2.5c-1.38.86-2 2.27-2 3.5h10c0-1.23-.62-2.64-2-3.5zM12 2a3 3 0 0 1 3 3c0 1.31-.84 2.42-2 2.83V9h-2V7.83C9.84 7.42 9 6.31 9 5a3 3 0 0 1 3-3z"/>
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.5v3.5"/>
+              <path d="M10.25 4.25h3.5"/>
+              <path d="M8.5 9.25c0-1.9 1.55-3.25 3.5-3.25s3.5 1.35 3.5 3.25c0 1.4-.8 2.4-1.6 3.5-.6.8-.9 1.7-.9 2.75h-2c0-1.05-.3-1.95-.9-2.75-.8-1.1-1.6-2.1-1.6-3.5z"/>
+              <path d="M7 18.5h10"/>
+              <path d="M6 21h12"/>
+              <path d="M8.5 15.5h7l1 3h-9l1-3z"/>
             </svg>
           </div>
-          <div class="brand-text">
-            <span class="brand-title">CHESS<span class="highlight">3D</span></span>
-            <span class="brand-sub">ROYAL PVP</span>
-          </div>
+          <span class="brand-title">Royal Chess</span>
         </div>
 
-        <div class="header-divider"></div>
+        <div class="header-divider" aria-hidden="true"></div>
 
-        <!-- Status & Turn Banner -->
-        <div id="turn-banner" class="status-banner turn-white">
-          <div class="banner-pulse"></div>
-          <div class="banner-icon-container" id="banner-turn-icon">♔</div>
+        <!-- Turn & Match Status -->
+        <div id="turn-banner" class="status-banner turn-white" role="status" aria-live="polite">
+          <div class="banner-icon-container" id="banner-turn-icon" aria-hidden="true">♔</div>
           <div class="banner-text-group">
-            <span class="banner-main" id="banner-main-text">White's Turn</span>
+            <span class="banner-main" id="banner-main-text">White's turn</span>
             <span class="banner-sub" id="banner-sub-text">Select a piece to move</span>
           </div>
         </div>
       </div>
 
-      <!-- Quick Theme & Audio Controls -->
+      <!-- Right Controls Island -->
       <div class="top-actions header-right-island glass-card">
-        <!-- 3D / 2D View Mode Switcher -->
-        <div class="mode-toggle-group" role="group" aria-label="Perspective Mode">
-          <button id="btn-mode-3d" class="mode-btn active" title="Switch to 3D View [V]">3D</button>
-          <button id="btn-mode-2d" class="mode-btn" title="Switch to 2D Procedural View [V]">2D</button>
+        <!-- Connected 3D / 2D Segmented Mode Switcher -->
+        <div class="mode-toggle-group" role="group" aria-label="Perspective mode">
+          <button id="btn-mode-3d" class="mode-btn active" type="button" title="Switch to 3D perspective (V)">3D</button>
+          <button id="btn-mode-2d" class="mode-btn" type="button" title="Switch to 2D top-down view (V)">2D</button>
         </div>
 
         <!-- Visual Theme Selector -->
         <div class="theme-picker-group">
-          <label for="theme-selector" class="sr-only">Board Theme</label>
+          <label for="theme-selector" class="sr-only">Board theme</label>
           <div class="custom-select-wrapper">
-            <select id="theme-selector" class="glass-select" title="Change visual theme">
-              <option value="classic">🎨 Classic</option>
-              <option value="marble">🏛️ Marble</option>
-              <option value="neon">⚡ Neon Glow</option>
-              <option value="wood">🪵 Woodcraft</option>
+            <select id="theme-selector" class="glass-select" title="Choose salon theme">
+              <option value="classic">Classic</option>
+              <option value="marble">Marble</option>
+              <option value="neon">Neon Glow</option>
+              <option value="wood">Woodcraft</option>
             </select>
           </div>
         </div>
 
-        <!-- Sound FX Toggle -->
-        <button id="btn-sound-toggle" class="glass-btn icon-btn" title="Toggle Sound FX" aria-label="Toggle Sound">
-          <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" class="glass-btn icon-btn" type="button" title="Toggle sound effects" aria-label="Toggle sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
           </svg>
-          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27l4.73 4.73H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
           </svg>
         </button>
 
-        <!-- Sidebar Toggle (Desktop & Mobile) -->
-        <button id="btn-sidebar-toggle" class="glass-btn icon-btn active" title="Toggle Move History & Settings" aria-label="Toggle Panel">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+        <!-- Retractable Sidebar Toggle (Desktop & Mobile) -->
+        <button id="btn-sidebar-toggle" class="glass-btn icon-btn active" type="button" title="Toggle match drawer" aria-label="Toggle sidebar panel">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <line x1="15" y1="4" x2="15" y2="20"/>
           </svg>
         </button>
       </div>
     </header>
 
-    <!-- Main Content Area: Game Sidebar on right -->
+    <!-- Main Content Area: Right Architectural Drawer -->
     <div class="hud-body">
 
-      <!-- Right Glass Sidebar: Game HUD, Moves, Timers, Actions -->
-      <aside id="game-sidebar" class="game-sidebar glass-card open">
-        
-        <!-- Sidebar Header with Tabs or Sections -->
+      <!-- Retractable Right Match Drawer -->
+      <aside id="game-sidebar" class="game-sidebar glass-card open" aria-label="Match controls and history">
+
+        <!-- Section 1: Time Control & Player Clocks -->
         <div class="sidebar-section time-controls-section">
           <div class="section-title-row">
-            <span class="section-title">⏱️ Time Control</span>
-            <span id="active-clock-label" class="clock-badge">Unlimited</span>
-          </div>
-          <div class="time-control-buttons">
-            <button class="tc-btn active" data-time="0">Unlimited</button>
-            <button class="tc-btn" data-time="300">5 min</button>
-            <button class="tc-btn" data-time="600">10 min</button>
-            <button class="tc-btn" data-time="900">15 min</button>
+            <span class="section-title">Time control</span>
+            <span id="active-clock-label" class="meta-text">Unlimited</span>
           </div>
 
-          <!-- Players & Clocks inside Sidebar -->
+          <div class="time-control-buttons" role="group" aria-label="Match time control">
+            <button class="tc-btn active" type="button" data-time="0">Unlimited</button>
+            <button class="tc-btn" type="button" data-time="300">5 min</button>
+            <button class="tc-btn" type="button" data-time="600">10 min</button>
+            <button class="tc-btn" type="button" data-time="900">15 min</button>
+          </div>
+
+          <!-- Flush Player Rows -->
           <div class="sidebar-players-list">
-            <!-- Opponent Player Card (Black) -->
-            <div id="player-card-b" class="player-card player-black glass-card">
+            <!-- Black Player Row -->
+            <div id="player-card-b" class="player-card player-black">
               <div class="player-header">
-                <div class="player-avatar black-avatar">
+                <div class="player-avatar black-avatar" aria-hidden="true">
                   <span class="avatar-piece">♚</span>
                   <span class="turn-indicator-dot"></span>
                 </div>
                 <div class="player-info">
                   <div class="player-name-row">
                     <span class="player-name">Black</span>
-                    <span class="player-role-badge">Player 2</span>
+                    <span id="material-b" class="material-advantage hidden">+0</span>
                   </div>
                   <div class="material-row">
-                    <span id="material-b" class="material-advantage hidden">+0</span>
                     <div id="captured-b" class="captured-tray" title="Pieces captured by Black"></div>
                   </div>
                 </div>
@@ -137,20 +144,19 @@
               </div>
             </div>
 
-            <!-- User Player Card (White) -->
-            <div id="player-card-w" class="player-card player-white glass-card active-turn">
+            <!-- White Player Row -->
+            <div id="player-card-w" class="player-card player-white active-turn">
               <div class="player-header">
-                <div class="player-avatar white-avatar">
+                <div class="player-avatar white-avatar" aria-hidden="true">
                   <span class="avatar-piece">♔</span>
                   <span class="turn-indicator-dot"></span>
                 </div>
                 <div class="player-info">
                   <div class="player-name-row">
                     <span class="player-name">White</span>
-                    <span class="player-role-badge">Player 1</span>
+                    <span id="material-w" class="material-advantage hidden">+0</span>
                   </div>
                   <div class="material-row">
-                    <span id="material-w" class="material-advantage hidden">+0</span>
                     <div id="captured-w" class="captured-tray" title="Pieces captured by White"></div>
                   </div>
                 </div>
@@ -162,11 +168,11 @@
           </div>
         </div>
 
-        <!-- Move History Section -->
+        <!-- Section 2: Algebraic Move History -->
         <div class="sidebar-section history-section">
           <div class="section-title-row">
-            <span class="section-title">📜 Move History</span>
-            <span id="move-counter" class="move-counter-badge">0 moves</span>
+            <span class="section-title">Move history</span>
+            <span id="move-counter" class="meta-text">0 moves</span>
           </div>
           <div class="move-history-container" id="move-history-container">
             <table class="move-history-table">
@@ -179,69 +185,83 @@
               </thead>
               <tbody id="move-history-body">
                 <tr class="empty-history-row">
-                  <td colspan="3">Moves will appear here...</td>
+                  <td colspan="3">No moves yet</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <!-- Camera & Orbit Settings -->
+        <!-- Section 3: Camera View & Orbit Settings -->
         <div class="sidebar-section camera-section">
           <div class="section-title-row">
-            <span class="section-title">🎥 View & Mode</span>
-            <span id="active-mode-badge" class="clock-badge">3D Mode</span>
+            <span class="section-title">Camera view</span>
+            <span id="active-mode-badge" class="meta-text">3D mode</span>
           </div>
 
-          <!-- Camera Angle Selector -->
-          <div class="camera-pill-bar">
-            <button id="quick-cam-white" class="pill-btn active" title="White Perspective">White</button>
-            <button id="quick-cam-black" class="pill-btn" title="Black Perspective">Black</button>
-            <button id="quick-cam-top" class="pill-btn" title="Top-Down Tactical View">Top</button>
-            <button id="quick-cam-flip" class="pill-btn" title="Flip View 180°">🔄 Flip</button>
+          <!-- Connected Camera Angle Segmented Track -->
+          <div class="camera-pill-bar" role="group" aria-label="Camera perspective presets">
+            <button id="quick-cam-white" class="pill-btn active" type="button" title="White perspective">White</button>
+            <button id="quick-cam-black" class="pill-btn" type="button" title="Black perspective">Black</button>
+            <button id="quick-cam-top" class="pill-btn" type="button" title="Top-down tactical view">Top</button>
+            <button id="quick-cam-flip" class="pill-btn" type="button" title="Flip camera 180 degrees (F)">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <span>Flip</span>
+            </button>
           </div>
 
           <div class="toggle-row">
             <label class="switch-container" for="toggle-autoflip">
-              <span class="toggle-label">Auto-flip view on turn</span>
+              <span class="toggle-label">Auto-flip on turn</span>
               <input type="checkbox" id="toggle-autoflip">
               <span class="slider round"></span>
             </label>
           </div>
+
           <div class="view-hint">
-            <span>💡 Drag to orbit camera &bull; Scroll to zoom &bull; Right-drag to draw arrows (PC)</span>
+            <span>Drag to orbit · Scroll to zoom · Right-drag for arrows</span>
           </div>
         </div>
 
-        <!-- Game Action Buttons -->
+        <!-- Section 4: Match Actions (1 Primary CTA + 3 Ghost Utilities) -->
         <div class="sidebar-section actions-section">
-          <div class="action-buttons-grid">
-            <button id="btn-new-game" class="glass-action-btn btn-primary" title="Start a fresh match">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+          <button id="btn-new-game" class="action-primary-btn" type="button" title="Start a new game">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>New game</span>
+          </button>
+
+          <div class="secondary-actions-row">
+            <button id="btn-undo-move" class="ghost-action-btn" type="button" title="Take back last move (U)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 14 4 9l5-5"/>
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>
               </svg>
-              <span>New Game</span>
+              <span>Undo</span>
             </button>
 
-            <button id="btn-undo-move" class="glass-action-btn" title="Take back the last move">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/>
+            <button id="btn-copy-fen" class="ghost-action-btn" type="button" title="Copy current position FEN">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
               </svg>
-              <span>Undo Move</span>
+              <span>FEN</span>
             </button>
 
-            <button id="btn-copy-fen" class="glass-action-btn" title="Copy position FEN string">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+            <button id="btn-export-pgn" class="ghost-action-btn" type="button" title="Copy match PGN notation">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              <span>Copy FEN</span>
-            </button>
-
-            <button id="btn-export-pgn" class="glass-action-btn" title="Export PGN notation">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
-              </svg>
-              <span>Copy PGN</span>
+              <span>PGN</span>
             </button>
           </div>
         </div>
@@ -252,74 +272,78 @@
   </div>
 
   <!-- Pawn Promotion Modal -->
-  <div id="modal-promotion" class="modal-overlay hidden">
+  <div id="modal-promotion" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="promo-modal-title">
     <div class="modal-card glass-modal">
       <div class="modal-header">
-        <h3 class="modal-title">Promote Your Pawn</h3>
-        <p class="modal-sub">Choose which piece your pawn ascends to</p>
+        <h2 id="promo-modal-title" class="modal-title">Promote pawn</h2>
+        <p class="modal-sub">Choose a piece for your pawn</p>
       </div>
       <div class="promotion-grid">
-        <button class="promo-choice-btn" data-promo="q">
+        <button class="promo-choice-btn" type="button" data-promo="q">
           <div class="promo-icon" id="promo-icon-q">♛</div>
           <span class="promo-name">Queen</span>
-          <span class="promo-key">[Q]</span>
+          <span class="promo-key">Q</span>
         </button>
-        <button class="promo-choice-btn" data-promo="r">
+        <button class="promo-choice-btn" type="button" data-promo="r">
           <div class="promo-icon" id="promo-icon-r">♜</div>
           <span class="promo-name">Rook</span>
-          <span class="promo-key">[R]</span>
+          <span class="promo-key">R</span>
         </button>
-        <button class="promo-choice-btn" data-promo="b">
+        <button class="promo-choice-btn" type="button" data-promo="b">
           <div class="promo-icon" id="promo-icon-b">♝</div>
           <span class="promo-name">Bishop</span>
-          <span class="promo-key">[B]</span>
+          <span class="promo-key">B</span>
         </button>
-        <button class="promo-choice-btn" data-promo="n">
+        <button class="promo-choice-btn" type="button" data-promo="n">
           <div class="promo-icon" id="promo-icon-n">♞</div>
           <span class="promo-name">Knight</span>
-          <span class="promo-key">[N]</span>
+          <span class="promo-key">N</span>
         </button>
       </div>
     </div>
   </div>
 
   <!-- Game Over Summary Modal -->
-  <div id="modal-game-over" class="modal-overlay hidden">
+  <div id="modal-game-over" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
     <div class="modal-card glass-modal game-over-card">
-      <div class="game-over-icon-wrapper" id="game-over-icon-box">
-        <div class="game-over-trophy">🏆</div>
+      <div class="game-over-icon-wrapper" id="game-over-icon-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 18h18"/>
+          <path d="M4 15l2-9 6 4 6-4 2 9H4z"/>
+          <circle cx="12" cy="5" r="1.25"/>
+        </svg>
       </div>
-      <h2 id="game-over-title" class="game-over-title">Checkmate!</h2>
+      <h2 id="game-over-title" class="game-over-title">Checkmate</h2>
       <p id="game-over-desc" class="game-over-desc">White wins the match by checkmate.</p>
-      
+
       <div class="game-over-stats">
-        <div class="stat-pill">
+        <div class="stat-col">
           <span class="stat-value" id="stat-total-moves">0</span>
-          <span class="stat-label">Total Moves</span>
+          <span class="stat-label">Total moves</span>
         </div>
-        <div class="stat-pill">
+        <div class="stat-col">
           <span class="stat-value" id="stat-match-time">00:00</span>
           <span class="stat-label">Duration</span>
         </div>
-        <div class="stat-pill">
+        <div class="stat-col">
           <span class="stat-value" id="stat-winner-label">White</span>
           <span class="stat-label">Winner</span>
         </div>
       </div>
 
       <div class="game-over-actions">
-        <button id="btn-modal-rematch" class="glass-action-btn btn-primary modal-action-btn">
-          <span>⚔️ Play Again</span>
+        <button id="btn-modal-rematch" class="action-primary-btn modal-action-btn" type="button">
+          <span>Play again</span>
         </button>
-        <button id="btn-modal-close" class="glass-action-btn modal-action-btn">
-          <span>👀 Review Board</span>
+        <button id="btn-modal-close" class="ghost-action-btn modal-action-btn" type="button">
+          <span>Review board</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Banner -->
-  <div id="toast-container" class="toast-container"></div>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Application Entry Point -->
   <script src="app.js" defer></script>

@@ -198,6 +198,142 @@ for (const id of queriedIds) {
 assertEqual(missingIds, 0, 'All DOM element IDs queried by app.js exist in index.html');
 
 console.log(`\n======================================================================`);
+console.log(`  SUITE: 5. Grandmaster Salon Theme Sync & Palette Tokens`);
+console.log(`======================================================================`);
+
+assert(
+  appSrc.includes("setAttribute('data-theme'") || appSrc.includes('setAttribute("data-theme"'),
+  'app.js syncs active board theme to document.documentElement via data-theme attribute'
+);
+assert(styleSrc.includes('--glass-blur: blur(8px)'), 'style.css preserves --glass-blur: blur(8px) in :root');
+assert(styleSrc.includes('[data-theme="wood"]'), 'style.css defines [data-theme="wood"] HUD tokens');
+assert(styleSrc.includes('[data-theme="marble"]'), 'style.css defines [data-theme="marble"] HUD tokens');
+assert(styleSrc.includes('[data-theme="neon"]'), 'style.css defines [data-theme="neon"] HUD tokens');
+
+console.log(`\n======================================================================`);
+console.log(`  SUITE: 6. Typography Discipline (2 Fonts, >= 13px Scale, Sentence Case)`);
+console.log(`======================================================================`);
+
+assert(htmlSrc.includes('Newsreader'), 'index.html loads Newsreader editorial serif font');
+assert(htmlSrc.includes('DM+Sans') || htmlSrc.includes('DM Sans'), 'index.html loads DM Sans UI font');
+assert(!htmlSrc.includes('JetBrains'), 'JetBrains Mono removed from index.html (strict <= 2 font families)');
+assert(!styleSrc.includes('JetBrains'), 'JetBrains Mono removed from style.css (strict <= 2 font families)');
+assert(
+  styleSrc.includes('font-variant-numeric: tabular-nums'),
+  'style.css applies font-variant-numeric: tabular-nums for clocks and move tables'
+);
+
+// Strip CSS comments before checking CSS rules
+const styleNoComments = styleSrc.replace(/\/\*[\s\S]*?\*\//g, '');
+assert(
+  !/text-transform\s*:\s*uppercase/i.test(styleNoComments),
+  'style.css has zero text-transform: uppercase rules (clean sentence case everywhere)'
+);
+assert(!htmlSrc.includes('brand-sub'), 'Eyebrow/kicker .brand-sub removed from masthead');
+
+// Check for sub-13px font-size declarations in style.css (ignoring 0px)
+const fontSizeMatches = [...styleNoComments.matchAll(/font-size\s*:\s*([0-9.]+)(rem|px)/g)];
+const tinyFontSizes = [];
+for (const m of fontSizeMatches) {
+  const val = parseFloat(m[1]);
+  const unit = m[2];
+  const pxVal = unit === 'rem' ? val * 16 : val;
+  if (pxVal > 0 && pxVal < 12.9) {
+    tinyFontSizes.push(`${m[1]}${unit} (${pxVal.toFixed(1)}px)`);
+  }
+}
+assertEqual(
+  tinyFontSizes.length,
+  0,
+  `No font-size below 13px in style.css (found: ${tinyFontSizes.length ? tinyFontSizes.join(', ') : 'none'})`
+);
+
+console.log(`\n======================================================================`);
+console.log(`  SUITE: 7. Clutter, Emoji, Nested Cards, Copy & Motion Hygiene`);
+console.log(`======================================================================`);
+
+const bannedEmojis = ['🎨', '🏛️', '⚡', '🪵', '⏱️', '📜', '🎥', '🔄', '💡', '🏆', '⚔️', '👀', '🤝', '⚠️'];
+const foundHtmlEmojis = bannedEmojis.filter(e => htmlSrc.includes(e));
+const foundAppEmojis = bannedEmojis.filter(e => appSrc.includes(e));
+assertEqual(
+  foundHtmlEmojis.length,
+  0,
+  `Zero decorative UI chrome emojis in index.html (found: ${foundHtmlEmojis.join(', ') || 'none'})`
+);
+assertEqual(
+  foundAppEmojis.length,
+  0,
+  `Zero decorative UI chrome emojis in app.js (found: ${foundAppEmojis.join(', ') || 'none'})`
+);
+
+assert(!htmlSrc.includes('player-role-badge'), 'Decorative .player-role-badge pills removed from index.html');
+assert(!htmlSrc.includes('banner-pulse'), 'Synthetic .banner-pulse dot removed from index.html');
+assert(!styleNoComments.includes('pulse-ring') && !styleNoComments.includes('pulse-rapid'), 'Infinite pulse animations removed from style.css');
+
+// Check player cards do not have nested glass-card class
+const playerBTag = htmlSrc.match(/<div[^>]*id=["']player-card-b["'][^>]*>/);
+const playerWTag = htmlSrc.match(/<div[^>]*id=["']player-card-w["'][^>]*>/);
+assert(
+  playerBTag && !playerBTag[0].includes('glass-card'),
+  '#player-card-b does NOT have nested glass-card class'
+);
+assert(
+  playerWTag && !playerWTag[0].includes('glass-card'),
+  '#player-card-w does NOT have nested glass-card class'
+);
+
+// Explicit CSS transitions only (no transition: all)
+assert(
+  !/transition\s*:\s*all\b/i.test(styleNoComments),
+  'style.css has zero "transition: all" declarations (explicit properties only)'
+);
+assert(
+  styleNoComments.includes('prefers-reduced-motion'),
+  'style.css includes @media (prefers-reduced-motion: reduce) support'
+);
+
+// Zero em-dashes or spaced en-dashes in HTML body copy
+const htmlNoComments = htmlSrc.replace(/<!--[\s\S]*?-->/g, '');
+assert(!htmlNoComments.includes('—'), 'Zero em-dashes (—) in index.html visible markup');
+assert(!htmlNoComments.includes(' – '), 'Zero spaced en-dashes ( – ) in index.html visible markup');
+assert(!appSrc.includes('Checkmate - '), 'Legacy "Checkmate - " banner string updated in app.js');
+
+console.log(`\n======================================================================`);
+console.log(`  SUITE: 8. Visual Inspection Polish Fixes (#81)`);
+console.log(`======================================================================`);
+
+assert(
+  /this\.clocks\s*=\s*\{\s*w:\s*null\s*,\s*b:\s*null\s*\}/.test(appSrc),
+  'Fix 1: app.js initializes this.clocks = { w: null, b: null } so Unlimited starts with ∞ (not red 00:00)'
+);
+assert(
+  styleNoComments.includes('bottom: auto'),
+  'Fix 2: .game-sidebar uses bottom: auto to hug content tightly without vertical void'
+);
+assert(
+  styleNoComments.includes('height: var(--header-height)'),
+  'Fix 3: Desktop header islands match exact height: var(--header-height)'
+);
+assert(
+  !styleNoComments.includes('calc(100% - 218px)'),
+  'Fix 4: Mobile .header-left-island removes 218px max-width cap so "White\'s turn" displays without ellipsis'
+);
+assert(
+  !appSrc.includes('Panel opened') && !appSrc.includes('Panel closed'),
+  'Fix 5: Noisy "Panel opened"/"Panel closed" toast removed from app.js'
+);
+assert(
+  appSrc.includes('Woodcraft') && appSrc.includes('Neon Glow'),
+  'Fix 5b: setTheme maps clean display labels (Woodcraft, Neon Glow)'
+);
+assert(
+  styleNoComments.includes('appearance: none') &&
+  styleNoComments.includes('::picker-icon') &&
+  styleNoComments.includes('::-ms-expand'),
+  'Fix 6: .glass-select hides native Chromium/MS select arrows to avoid double chevron'
+);
+
+console.log(`\n======================================================================`);
 console.log(`  VERIFICATION RESULTS`);
 console.log(`======================================================================`);
 console.log(`  TOTAL CHECKS: ${totalChecks}`);
